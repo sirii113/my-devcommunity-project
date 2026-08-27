@@ -1,0 +1,11 @@
+node_modules/
+.env
+src/data/*.db
+src/data/*.db-shm
+src/data/*.db-wal
+community.db
+community.db-shm
+community.db-wal
+server-test.*
+uploads/
+src/uploads/

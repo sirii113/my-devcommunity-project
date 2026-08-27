@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevCommunity — Technical Community Platform</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#667085;--primary:#2563eb;--border:#dfe5ef;--danger:#dc2626;--success:#16a34a;--shadow:0 8px 30px rgba(15,23,42,.07)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:var(--text)}button{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;background:var(--primary);color:#fff;font-weight:600}button.secondary{background:#e9eef8;color:#172033}button.danger{background:var(--danger)}button.success{background:var(--success)}input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;margin:6px 0 12px;font:inherit}textarea{min-height:100px;resize:vertical}nav{position:sticky;top:0;z-index:10;background:#101827;color:#fff;padding:12px 4%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav button{background:transparent}nav .brand{font-size:20px;font-weight:800;margin-right:8px}.wrap{max-width:1200px;margin:24px auto;padding:0 16px}.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:16px}.tabs button.active{background:#172033}.post{position:relative}.post h3{margin:5px 0}.post img{max-width:100%;max-height:500px;border-radius:12px;display:block;margin:12px 0}.post pre{background:#0b1020;color:#e8eef8;padding:14px;border-radius:10px;overflow:auto}.pill{display:inline-block;background:#eef2ff;color:#3730a3;padding:4px 9px;border-radius:999px;font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{padding:7px 10px}.comment{border-left:3px solid #e2e8f0;padding:8px 12px;margin:8px 0}.reply{margin-left:28px}.toast{position:fixed;right:18px;bottom:18px;z-index:30;background:#111827;color:#fff;padding:12px 15px;border-radius:10px;box-shadow:var(--shadow)}.modal{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}.modal .card{width:min(500px,100%);max-height:90vh;overflow:auto}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:14px;background:#f8fafc;border-radius:10px;border:1px solid var(--border)}.stat b{font-size:22px}.plan{height:100%}.plan.featured{border:2px solid var(--primary)}.badge-bronze{background:#f5e2cf;color:#8a4b08}.badge-silver{background:#e8edf5;color:#475569}.badge-gold{background:#fff1b8;color:#7a5b00}.feed-sentinel{height:20px}.tag{color:#2563eb;cursor:pointer}.danger-text{color:var(--danger)}@media(max-width:800px){.grid{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(2,1fr)}nav .brand{width:100%}}
+</style>
+<style id="creative-enhancement">
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(96, 165, 250, 0.28), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(168, 85, 247, 0.2), transparent 28%),
+      linear-gradient(135deg, #f8fbff 0%, #eef4ff 32%, #f5f3ff 100%);
+    color: #13223d;
+  }
+
+  .wrap {
+    max-width: 1280px;
+    margin: 40px auto 60px;
+  }
+
+  nav {
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    padding: 14px 5%;
+  }
+
+  nav .brand {
+    font-size: 1.45rem;
+    letter-spacing: 0.02em;
+    background: linear-gradient(90deg, #60a5fa, #c084fc, #a7f3d0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  nav button,
+  button,
+  input,
+  textarea,
+  select {
+    transition: all 0.22s ease;
+  }
+
+  nav button {
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 600;
+  }
+
+  nav button:hover,
+  button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 22px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(8px);
+  }
+
+  .card h1,
+  .card h2,
+  .card h3 {
+    margin-top: 0;
+    letter-spacing: -0.02em;
+  }
+
+  #app {
+    animation: riseIn 0.5s ease-out;
+  }
+
+  @keyframes riseIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  #auth {
+    position: relative;
+    overflow: hidden;
+    padding: 30px 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(239,246,255,0.9));
+  }
+
+  #auth::before {
+    content: "";
+    position: absolute;
+    inset: -40% -10% auto auto;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.22), transparent 65%);
+    pointer-events: none;
+  }
+
+  #auth::after {
+    content: "";
+    position: absolute;
+    inset: auto auto -60px -40px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.18), transparent 65%);
+    pointer-events: none;
+  }
+
+  #auth > h1 {
+    font-size: clamp(2.2rem, 4vw, 4rem);
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #1d4ed8, #7c3aed, #0ea5e9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  #auth .muted {
+    font-size: 1rem;
+    color: #475569;
+    margin-bottom: 26px;
+  }
+
+  #auth .grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  #auth .grid > div {
+    background: rgba(255, 255, 255, 0.64);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 18px;
+    padding: 22px;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    color: #0f172a;
+    margin: 0 0 14px;
+  }
+
+  input,
+  textarea,
+  select {
+    background: rgba(255,255,255,0.92);
+    border: 1px solid rgba(148, 163, 184, 0.42);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.96rem;
+    color: #0f172a;
+    box-shadow: inset 0 1px 2px rgba(15,23,42,0.03);
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: rgba(59, 130, 246, 0.8);
+    box-shadow: 0 0 0 4px rgba(59,130,246,0.12);
+  }
+
+  button {
+    border-radius: 12px;
+    padding: 11px 16px;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    border: none;
+    font-weight: 700;
+    box-shadow: 0 10px 22px rgba(37,99,235,0.25);
+  }
+
+  button.secondary {
+    background: linear-gradient(135deg, #e2e8f0, #cfe1ff);
+    color: #172033;
+    box-shadow: none;
+  }
+
+  button.danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 10px 22px rgba(220,38,38,0.2);
+  }
+
+  button.success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 10px 22px rgba(16,185,129,0.2);
+  }
+
+  .pill {
+    background: linear-gradient(135deg, #dbeafe, #ede9fe);
+    color: #3730a3;
+    border: 1px solid rgba(99, 102, 241, 0.15);
+  }
+
+  .post {
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248,250,252,0.92));
+    border: 1px solid rgba(148,163,184,0.2);
+  }
+
+  .post-content {
+    margin: 14px 0 12px;
+    line-height: 1.7;
+    color: #1e293b;
+    font-size: 1rem;
+  }
+
+  .post pre {
+    border-radius: 14px;
+    border: 1px solid rgba(96,165,250,0.18);
+    background: linear-gradient(135deg, #0f172a, #111827);
+    box-shadow: inset 0 1px 0 rgba(148,163,184,0.1);
+    padding: 16px;
+    font-size: 0.9rem;
+  }
+
+  .actions button {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+  }
+
+  .comment {
+    background: linear-gradient(135deg, rgba(248,250,252,0.95), rgba(239,246,255,0.86));
+    border-left: 4px solid #8b5cf6;
+  }
+
+  .feed-sentinel {
+    height: 10px;
+  }
+
+  .comment {
+    background: rgba(248,250,252,0.8);
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 12px;
+    border-left: 4px solid #7c3aed;
+  }
+
+  .toast {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 14px;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22);
+  }
+
+  .modal > .card {
+    max-width: 480px;
+    width: min(90vw, 480px);
+    border-radius: 20px;
+    padding: 26px;
+    margin: 80px auto;
+    background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(239,246,255,0.9));
+  }
+
+  #adminStats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  #adminStats > div {
+    background: linear-gradient(135deg, #eff6ff, #eef2ff);
+    border: 1px solid rgba(96,165,250,0.2);
+    border-radius: 14px;
+    padding: 16px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    #auth .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    nav {
+      gap: 8px;
+    }
+  }
+
+  #feedPage .card:first-child,
+  #trendingPage .card:first-child,
+  #plansPage .card:first-child,
+  #profilePage .card:first-child,
+  #securityPage .card:first-child,
+  #adminPage .card:first-child {
+    background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(239,246,255,0.82));
+  }
+</style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script></head>
+<body>
+<nav id="nav" class="hidden"><span class="brand">🚀 DevCommunity</span><button onclick="showPage('feed')" data-i18n="feed">Feed</button><button onclick="showPage('trending')" data-i18n="trending">Trending</button><button onclick="showPage('plans')" data-i18n="premium">Premium</button><button onclick="showPage('profile')" data-i18n="profile">Profile</button><button onclick="showPage('security')" data-i18n="security">Security</button><button onclick="showPage('admin')" id="adminNav" class="hidden">Admin</button><span style="flex:1"></span><select id="language" onchange="requestLanguage(this.value)" style="width:auto;margin:0"><option value="en">English</option><option value="es">Español</option><option value="hi">हिन्दी</option><option value="pt">Português</option><option value="zh">中文</option><option value="fr">Français</option></select><button onclick="logout()" class="secondary">Logout</button></nav>
+<main class="wrap">
+<section id="auth" class="card"><h1>DevCommunity</h1><p class="muted">Technical updates, projects, learning achievements and community knowledge.</p><div class="grid">
+<div><h2>Login</h2><input id="loginEmail" type="email" placeholder="Registered email"><input id="loginPassword" type="password" placeholder="Password"><button onclick="login()">Login</button><div id="otpBox" class="hidden"><hr><b>New device verification</b><p class="muted">Enter the OTP sent to your registered email.</p><input id="loginOtp" placeholder="6-digit OTP"><button onclick="verifyLogin()">Verify & Login</button></div>
+<h2>Create account</h2><input id="regName" placeholder="Full name"><input id="regEmail" type="email" placeholder="Email"><input id="regPhone" placeholder="Mobile number"><input id="regPassword" type="password" placeholder="Password (min 6 characters)"><button onclick="register()">Create account</button></div>
+<div><h2>Forgot Password</h2><p class="muted">Use your registered email or mobile number once per day.</p><input id="forgotEmail" placeholder="Email (optional)"><input id="forgotPhone" placeholder="Phone (optional)"><button onclick="forgotRequest()">Request password reset</button><div id="forgotResult"></div></div>
+</div></section>
+<section id="app" class="hidden">
+<div id="feedPage"><div class="grid"><div><div class="card"><div class="row space"><h2 data-i18n="communityFeed">Community Feed</h2><button onclick="toggleTrending()" class="secondary">🔥 Trending</button></div><textarea id="postContent" placeholder="Share a technical update, project, achievement... #javascript @username"></textarea><textarea id="postCode" placeholder="Optional code snippet"></textarea><input id="projectUrl" placeholder="Project URL (https://...)"/><input id="postImage" type="file" accept="image/*"><button onclick="createPost()">Publish</button></div><div id="posts"></div><div id="feedSentinel" class="feed-sentinel"></div></div><aside><div class="card"><h3>Search</h3><input id="searchInput" value="JavaScript" placeholder="Search posts or users"><button onclick="search()">Search</button><div id="searchResults"></div></div><div class="card"><h3>Notifications</h3><button onclick="loadNotifications()">Refresh</button><div id="notifications"></div></div><div class="card"><h3>Questions</h3><input id="questionTitle" value="How do I handle errors in async JavaScript?"><textarea id="questionBody" placeholder="Ask a technical question">I want to handle failed API requests cleanly without hiding useful error details.</textarea><button onclick="askQuestion()">Ask</button><hr><input id="questionId" placeholder="Question ID"><textarea id="answerBody" placeholder="Answer">Use try/catch around the awaited request, log the original error, and show a friendly message to the user.</textarea><button onclick="answerQuestion()">Answer</button></div></aside></div></div>
+<div id="trendingPage" class="hidden"><div class="card"><h2>🔥 Trending Posts</h2><div id="trendingPosts"></div></div></div>
+<div id="plansPage" class="hidden"><div class="card"><h2>Premium Membership</h2><p class="muted">Free, Bronze, Silver and Gold membership plans.</p><div id="plansList" class="grid"></div></div><div class="grid"><div class="card"><h3>Active Subscription</h3><pre id="subscription"></pre></div><div class="card"><h3>Payment History</h3><div id="payments"></div></div></div></div>
+<div id="profilePage" class="hidden"><div class="grid"><div><div class="card"><h2>Profile</h2><input id="profileName"><textarea id="profileBio" placeholder="Bio"></textarea><input id="profileWebsite" placeholder="Website"><label><input id="profileComplete" type="checkbox" style="width:auto"> All mandatory profile details completed</label><br><button onclick="saveProfile()">Save Profile</button><div id="privileges"></div></div><div class="card"><h3>Reputation Activity</h3><div id="repHistory"></div></div></div><div><div class="card"><h3>Transfer Reputation</h3><p class="muted">Requires more than 50 reputation. Max 50 per transaction and 100 per day.</p><input id="transferReceiver" placeholder="Receiver user ID"><input id="transferPoints" type="number" min="1" max="50" value="10" placeholder="Points"><input id="transferReason" value="Helpful answer" placeholder="Reason"><button onclick="transferRep()">Transfer</button></div><div class="card"><h3>Transfer History</h3><div id="transferHistory"></div></div></div></div></div>
+<div id="securityPage" class="hidden"><div class="grid"><div class="card"><h2>Active Sessions</h2><div id="sessions"></div></div><div class="card"><h2>Trusted Devices</h2><div id="trustedDevices"></div></div></div><div class="card"><h2>Login Activity</h2><div id="activity"></div></div></div>
+<div id="adminPage" class="hidden"><div class="card"><h2>Admin Dashboard</h2><div id="adminStats" class="statgrid"></div></div><div class="grid"><div class="card"><h3>Reports</h3><div id="adminReports"></div></div><div class="card"><h3>Users</h3><div id="adminUsers"></div></div></div></div>
+</section></main>
+<div id="modal" class="modal hidden"><div class="card"><h3 id="modalTitle">Verification</h3><div id="modalBody"></div><button class="secondary" onclick="closeModal()">Cancel</button></div></div><div id="toast" class="toast hidden"></div>
+<script>
+if (window.location.protocol === 'file:') {
+    window.location.replace('http://localhost:5000/');
+}
+const $=id=>document.getElementById(id);let me=null,page=1,loading=false,trending=false,hasMore=true;let currentLogin={};
+const translations={en:{feed:'Feed',trending:'Trending',premium:'Premium',profile:'Profile',security:'Security',communityFeed:'Community Feed'},es:{feed:'Inicio',trending:'Tendencias',premium:'Premium',profile:'Perfil',security:'Seguridad',communityFeed:'Comunidad'},hi:{feed:'फ़ीड',trending:'ट्रेंडिंग',premium:'प्रीमियम',profile:'प्रोफ़ाइल',security:'सुरक्षा',communityFeed:'कम्युनिटी फ़ीड'},pt:{feed:'Feed',trending:'Tendências',premium:'Premium',profile:'Perfil',security:'Segurança',communityFeed:'Feed da Comunidade'},zh:{feed:'动态',trending:'热门',premium:'会员',profile:'个人资料',security:'安全',communityFeed:'社区动态'},fr:{feed:'Fil',trending:'Tendances',premium:'Premium',profile:'Profil',security:'Sécurité',communityFeed:'Fil communautaire'}};
+function toast(x){$('toast').textContent=x;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3000)}
+const API_URL = 'http://localhost:5000';
+
+async function api(url, opt = {}) {
+    const r = await fetch(API_URL + url, {
+        credentials: 'include',
+        ...opt
+    });
+
+    let j = {};
+    try {
+        j = await r.json();
+    } catch (e) {}
+
+    if (!r.ok) {
+        if (url === '/api/auth/me' && r.status === 401) {
+            return { user: null };
+        }
+        throw new Error(j.error || 'Request failed');
+    }
+
+    return j;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function applyLanguage(l){document.documentElement.lang=l;document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(translations[l]?.[k])e.textContent=translations[l][k]});$('language').value=l}
+async function requestLanguage(language){if(!me)return;try{const j=await api('/api/language/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language})});openModal(language==='fr'?'Email OTP verification':'Mobile OTP verification',`<p>${esc(j.message)}</p><input id="languageOtp" placeholder="Enter OTP"><button onclick="verifyLanguage('${language}')">Verify language</button>${j.demoOtp?`<p class="muted">Demo OTP: ${esc(j.demoOtp)}</p>`:''}`)}catch(e){toast(e.message);$('language').value=me.language||'en'}}
+async function verifyLanguage(language){try{await api('/api/language/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({language,otp:$('languageOtp').value})});closeModal();me.language=language;applyLanguage(language);toast('Language changed securely')}catch(e){toast(e.message)}}
+function openModal(t,b){$('modalTitle').textContent=t;$('modalBody').innerHTML=b;$('modal').classList.remove('hidden')}function closeModal(){$('modal').classList.add('hidden')}
+async function register(){
+    const name = $('regName').value.trim();
+    const email = $('regEmail').value.trim();
+    const phone = $('regPhone').value.trim();
+    const password = $('regPassword').value;
+
+    try {
+        await api('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,password})});
+
+        $('loginEmail').value = email;
+        $('loginPassword').value = password;
+        $('regName').value = '';
+        $('regEmail').value = '';
+        $('regPhone').value = '';
+        $('regPassword').value = '';
+
+        toast('Registration successful. Continuing to login...');
+        setTimeout(() => login(), 500);
+    } catch (e) {
+        const message = String(e.message || '');
+
+        if (message.toLowerCase().includes('already registered')) {
+            $('loginEmail').value = email;
+            $('loginPassword').value = password;
+            toast('Account already registered. Signing you in...');
+            setTimeout(() => login(), 400);
+            return;
+        }
+
+        toast(message || 'Registration failed');
+    }
+}
+function loginMeta(){return{device:navigator.userAgent,browser:navigator.appName,os:navigator.platform,location:'Unavailable'}}
+async function login(){currentLogin={email:$('loginEmail').value.trim(),password:$('loginPassword').value,...loginMeta()};try{const j=await api('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(currentLogin)});if(j.requiresOtp){$('otpBox').classList.remove('hidden');if(j.demoOtp){$('loginOtp').value=j.demoOtp;toast('Demo verification complete');await verifyLogin();return}toast(j.message);return}enter(j.user)}catch(e){toast(e.message)}}
+async function verifyLogin(){try{const j=await api('/api/auth/login/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...currentLogin,otp:$('loginOtp').value})});enter(j.user)}catch(e){toast(e.message)}}
+async function logout(){
+    showAuthUI();
+    document.cookie = 'token=; Max-Age=0; path=/; SameSite=Lax';
+
+    try {
+        await fetch(API_URL + '/api/auth/logout', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' }
+        });
+    } catch (e) {
+        // ignore server-side logout errors and stay on the signed-out UI
+    }
+
+    location.reload();
+}
+function showAuthUI(){
+    me = null;
+    $('auth').classList.remove('hidden');
+    $('app').classList.add('hidden');
+    $('nav').classList.add('hidden');
+    $('otpBox').classList.add('hidden');
+    $('loginOtp').value = '';
+}
+
+function enter(user){me=user;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('adminNav').classList.toggle('hidden',me.role!=='admin');$('language').value=me.language||'en';applyLanguage(me.language||'en');showPage('feed');loadFeed(true);loadNotifications();loadQuestionExample()}
+
+function showPage(p){['feedPage','trendingPage','plansPage','profilePage','securityPage','adminPage'].forEach(x=>$(x).classList.add('hidden'));const id=p==='feed'?'feedPage':p==='trending'?'trendingPage':p==='plans'?'plansPage':p==='profile'?'profilePage':p==='security'?'securityPage':'adminPage';$(id).classList.remove('hidden');if(p==='feed')loadFeed(true);if(p==='trending')loadTrending();if(p==='plans')loadPlans();if(p==='profile')loadProfile();if(p==='security')loadSecurity();if(p==='admin')loadAdmin()}
+async function createPost(){const f=new FormData();f.append('content',$('postContent').value);f.append('code',$('postCode').value);f.append('project_url',$('projectUrl').value);if($('postImage').files[0])f.append('image',$('postImage').files[0]);try{await api('/api/posts',{method:'POST',body:f});$('postContent').value='';$('postCode').value='';$('projectUrl').value='';$('postImage').value='';toast('Post published');loadFeed(true)}catch(e){toast(e.message)}}
+async function loadFeed(reset=false){if(loading||(!hasMore&&!reset))return;if(reset){page=1;hasMore=true;$('posts').innerHTML=''}loading=true;try{const j=await api(`/api/feed?page=${page}&limit=10${trending?'&trending=1':''}`);(j.posts||[]).forEach(post=>renderPost(post));hasMore=j.hasMore;page++}catch(e){toast(e.message)}loading=false}
+async function loadTrending(){const j=await api('/api/feed?page=1&limit=20&trending=1');$('trendingPosts').innerHTML='';(j.posts||[]).forEach(p=>renderPost(p,'trendingPosts'))}
+function toggleTrending(){trending=!trending;showPage(trending?'trending':'feed')}
+function renderPost(p, target = 'posts') {
+  let container;
+
+  if (typeof target === 'string') {
+    container = document.getElementById(target);
+  } else if (target instanceof Element) {
+    container = target;
+  }
+
+  if (!container || typeof container.appendChild !== 'function') {
+    console.error('Invalid post container:', target, container);
+    return;
+  }
+
+  const d = document.createElement('article');
+  d.className = 'card post';
+
+  const canEdit = me && String(p.user_id) === String(me.id);
+
+  const content = String(p.content || '');
+  const code = String(p.code || '');
+  const projectUrl = String(p.project_url || '');
+
+  d.innerHTML = `
+    <div class="row space">
+      <div>
+        <b>${esc(p.name || 'Unknown User')}</b>
+        <span class="pill">${Number(p.likes || 0)} likes</span>
+      </div>
+      <span class="muted">${esc(p.created_at || '')}</span>
+    </div>
+
+    <p class="post-content"></p>
+
+    ${
+      projectUrl
+        ? `<p>
+             <a href="${esc(projectUrl)}"
+                target="_blank"
+                rel="noopener noreferrer">
+                Project link
+             </a>
+           </p>`
+        : ''
+    }
+
+    ${
+      p.image
+        ? `<img src="${esc(p.image)}"
+                alt="Post image"
+                loading="lazy"
+                onerror="this.style.display='none'">`
+        : ''
+    }
+
+    ${
+      code
+        ? `<pre>${esc(code)}</pre>`
+        : ''
+    }
+
+    <div class="actions">
+      <button class="post-like">❤️ ${Number(p.likes || 0)}</button>
+      <button class="post-bookmark secondary">
+        🔖 ${p.bookmarked ? 'Saved' : 'Save'}
+      </button>
+      <button class="post-share">↗ Share</button>
+      <button class="post-comments secondary">
+        💬 ${Number(p.comments || 0)}
+      </button>
+      <button class="post-report secondary">Report</button>
+
+      ${
+        canEdit
+          ? `
+            <button class="post-edit secondary">Edit</button>
+            <button class="post-delete danger">Delete</button>
+          `
+          : ''
+      }
+    </div>
+
+    <div class="comments-container"></div>
+  `;
+
+  // Safely render content and hashtags
+  const contentElement = d.querySelector('.post-content');
+
+  if (contentElement) {
+    const parts = content.split(/(#[A-Za-z0-9_]+)/g);
+
+    parts.forEach(part => {
+      if (/^#[A-Za-z0-9_]+$/.test(part)) {
+        const tagElement = document.createElement('span');
+        tagElement.className = 'tag';
+        tagElement.textContent = part;
+
+        tagElement.addEventListener('click', () => {
+          tag(part.substring(1));
+        });
+
+        contentElement.appendChild(tagElement);
+      } else {
+        contentElement.appendChild(
+          document.createTextNode(part)
+        );
+      }
+    });
+  }
+
+  const likeButton = d.querySelector('.post-like');
+  const bookmarkButton = d.querySelector('.post-bookmark');
+  const shareButton = d.querySelector('.post-share');
+  const commentsButton = d.querySelector('.post-comments');
+  const reportButton = d.querySelector('.post-report');
+  const editButton = d.querySelector('.post-edit');
+  const deleteButton = d.querySelector('.post-delete');
+
+  if (likeButton) {
+    likeButton.addEventListener('click', () => {
+      postAction(p.id, 'like');
+    });
+  }
+
+  if (bookmarkButton) {
+    bookmarkButton.addEventListener('click', () => {
+      postAction(p.id, 'bookmark');
+    });
+  }
+
+  if (shareButton) {
+    shareButton.addEventListener('click', () => {
+      postAction(p.id, 'share');
+    });
+  }
+
+  if (commentsButton) {
+    commentsButton.addEventListener('click', () => {
+      openComments(p.id);
+    });
+  }
+
+  if (reportButton) {
+    reportButton.addEventListener('click', () => {
+      reportPost(p.id);
+    });
+  }
+
+  if (editButton) {
+    editButton.addEventListener('click', () => {
+      editPost(
+        p.id,
+        content,
+        code,
+        projectUrl
+      );
+    });
+  }
+
+  if (deleteButton) {
+    deleteButton.addEventListener('click', () => {
+      deletePost(p.id);
+    });
+  }
+
+  container.appendChild(d);
+}
+async function postAction(id,action){try{const j=await api(`/api/posts/${id}/${action}`,{method:'POST'});if(action==='share')navigator.clipboard?.writeText(location.origin+location.pathname+'#post-'+id);toast(j.message||'Done');loadFeed(true)}catch(e){toast(e.message)}}
+async function editPost(id,content,code,url){openModal('Edit post',`<textarea id="editContent">${esc(content)}</textarea><textarea id="editCode">${esc(code)}</textarea><input id="editUrl" value="${esc(url)}"><button onclick="saveEdit('${id}')">Save changes</button>`)}
+async function saveEdit(id){try{await api('/api/posts/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:$('editContent').value,code:$('editCode').value,project_url:$('editUrl').value})});closeModal();loadFeed(true)}catch(e){toast(e.message)}}
+async function deletePost(id){if(!confirm('Delete this post?'))return;try{await api('/api/posts/'+id,{method:'DELETE'});loadFeed(true)}catch(e){toast(e.message)}}
+async function openComments(id){try{const cs=await api('/api/posts/'+id+'/comments');const html=cs.map(c=>`<div class="comment ${c.parent_id?'reply':''}"><b>${esc(c.name)}</b><div>${esc(c.content)}</div><button class="secondary" onclick="reply('${id}','${c.id}')">Reply</button></div>`).join('')||'<p class="muted">No comments yet.</p>';openModal('Comments',html+`<textarea id="commentText" placeholder="Write a comment"></textarea><button onclick="addComment('${id}')">Comment</button>`)}catch(e){toast(e.message)}}
+async function addComment(id,parent_id=null){const text=$('commentText').value;if(!text)return;parent_id=parent_id||$('commentText').dataset.parent||null;try{await api('/api/posts/'+id+'/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:text,parent_id})});closeModal();loadFeed(true)}catch(e){toast(e.message)}}
+function reply(postId,parentId){$('commentText').focus();$('commentText').dataset.parent=parentId}
+async function reportPost(id){openModal('Report post',`<p class="muted">Tell us why this post should be reviewed.</p><textarea id="reportReason" placeholder="Example: spam, harassment, or misleading content"></textarea><button onclick="submitReport('${id}')">Submit report</button>`)}
+async function submitReport(id){const reason=$('reportReason').value.trim();if(!reason){toast('Please enter a report reason');return}try{await api('/api/posts/'+id+'/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});closeModal();toast('Report submitted')}catch(e){toast(e.message)}}
+async function tag(t){try{const j=await api('/api/hashtags/'+encodeURIComponent(t));$('posts').innerHTML='';(j||[]).forEach(p=>renderPost(p))}catch(e){toast(e.message)}}
+async function search(){const q=$('searchInput').value.trim();if(!q)return;try{const j=await api('/api/search?q='+encodeURIComponent(q));$('searchResults').innerHTML=`<h4>Posts</h4>`+(j.posts.map(p=>`<div class="comment"><b>${esc(p.name)}</b><div>${esc(p.content)}</div></div>`).join('')||'<p class="muted">No posts</p>')+`<h4>Users</h4>`+(j.users.map(u=>`<div class="comment"><b>${esc(u.name)}</b><div>ID: ${esc(u.id)} · Reputation: ${u.reputation}</div></div>`).join('')||'<p class="muted">No users</p>')}catch(e){toast(e.message)}}
+async function forgotRequest(){try{const j=await api('/api/auth/forgot/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('forgotEmail').value,phone:$('forgotPhone').value})});$('forgotResult').innerHTML=`<div class="card"><p>${esc(j.message)}</p><input id="resetToken" value="${esc(j.resetToken||'')}" placeholder="Reset token from email"><button onclick="resetPassword()">Generate Password</button>${j.resetToken?'<p class="muted">Demo mode: token is shown above.</p>':''}</div>`}catch(e){toast(e.message)}}
+async function resetPassword(){try{const j=await api('/api/auth/forgot/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:$('resetToken').value})});$('forgotResult').innerHTML=`<div class="card"><b>Password reset successful</b><p>Your generated password:</p><code>${esc(j.generatedPassword)}</code><p class="muted">Store it safely and change it after login.</p></div>`}catch(e){toast(e.message)}}
+async function loadPlans(){try{const plans=await api('/api/plans');$('plansList').innerHTML=plans.map(p=>`<div class="card plan ${p.id==='silver'?'featured':''}"><h3>${esc(p.name)} ${p.badge?`<span class="pill">${esc(p.badge)}</span>`:''}</h3><h2>₹${p.price}<small>/month</small></h2><p>${esc(p.features)}</p><p><b>Questions/day:</b> ${p.question_limit<0?'Unlimited':p.question_limit}</p><button onclick="buyPlan('${p.id}')">Choose plan</button></div>`).join('');const s=await api('/api/subscription');$('subscription').textContent=JSON.stringify(s,null,2);const payments=await api('/api/payments');$('payments').innerHTML=payments.map(p=>`<div class="comment"><b>${esc(p.plan_name)}</b> — ₹${p.amount}<br>Invoice: ${esc(p.invoice_no)} · ${esc(p.status)}<br><button class="secondary" onclick="window.open('/api/invoices/${encodeURIComponent(p.invoice_no)}','_blank')">View Invoice</button></div>`).join('')||'<p class="muted">No paid transactions yet.</p>'}catch(e){toast(e.message)}}
+async function buyPlan(planId){try{const j=await api('/api/subscription/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planId})});if(j.gateway==='razorpay'){if(typeof Razorpay==='undefined')return toast('Razorpay checkout could not load');const rz=new Razorpay({key:j.keyId,amount:j.amount,currency:j.currency,name:'DevCommunity',description:j.plan.name+' Membership',order_id:j.orderId,prefill:{name:me.name,email:me.email},handler:async function(resp){try{await api('/api/subscription/razorpay/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...resp,planId})});toast('Payment verified');loadPlans()}catch(e){toast(e.message)}}});rz.open();return}toast(j.message);loadPlans()}catch(e){toast(e.message)}}
+async function loadProfile(){try{const p=await api('/api/profile/'+me.id);$('profileName').value=p.name||'Test Developer';$('profileBio').value=p.profile?.bio||'Full-stack developer building accessible tools and sharing practical engineering lessons.';$('profileWebsite').value=p.profile?.website||'https://example.dev';$('profileComplete').checked=Boolean(p.profile?.completed);if(!$('transferReceiver').value.trim()){const users=(await api('/api/search?q=developer')).users||[];const receiver=users.find(user=>String(user.id)!==String(me.id));if(receiver)$('transferReceiver').value=receiver.id}const h=await api('/api/reputation/history/'+me.id);$('repHistory').innerHTML=h.map(x=>`<div class="comment"><b>${x.points>0?'+':''}${x.points}</b> — ${esc(x.reason)}<br><span class="muted">${esc(x.created_at)}</span></div>`).join('')||'<p>No reputation activity.</p>';const pr=await api('/api/reputation/privileges');$('privileges').innerHTML=`<p><b>Reputation:</b> ${pr.reputation}</p><p>Commenting: ${pr.commenting?'Unlocked':'Locked'} · Editing: ${pr.editing?'Unlocked':'Locked'} · Close voting: ${pr.closeVoting?'Unlocked':'Locked'} · Reporting: ${pr.reporting?'Unlocked':'Locked'}</p>`;const tr=await api('/api/reputation/transfers');$('transferHistory').innerHTML=tr.map(x=>`<div class="comment">${esc(x.sender_name)} → ${esc(x.receiver_name)}: <b>${x.points}</b><br>${esc(x.reason)}<br><span class="muted">${esc(x.created_at)}</span></div>`).join('')||'<p>No transfers.</p>'}catch(e){toast(e.message)}}
+async function saveProfile(){try{await api('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('profileName').value,bio:$('profileBio').value,website:$('profileWebsite').value,completed:$('profileComplete').checked})});toast('Profile updated');loadProfile()}catch(e){toast(e.message)}}
+async function transferRep(){try{await api('/api/reputation/transfer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receiverId:$('transferReceiver').value,points:Number($('transferPoints').value),reason:$('transferReason').value})});toast('Transfer completed');loadProfile()}catch(e){toast(e.message)}}
+async function loadNotifications(){try{const n=await api('/api/notifications');$('notifications').innerHTML=n.map(x=>`<div class="comment"><b>${esc(x.type)}</b> — ${esc(x.message)}<br><span class="muted">${esc(x.created_at)}</span></div>`).join('')||'<p class="muted">No notifications.</p>';await api('/api/notifications/read',{method:'POST'})}catch(e){}}
+async function askQuestion(){
+    try {
+        const j = await api('/api/questions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('questionTitle').value,body:$('questionBody').value})});
+        $('questionId').value = j.id || '';
+        toast(`Question posted. ID: ${j.id || 'n/a'}`);
+        $('questionTitle').value = '';
+        $('questionBody').value = '';
+    } catch (e) {
+        toast(e.message)
+    }
+}
+async function answerQuestion(){try{await api('/api/answers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({questionId:$('questionId').value,body:$('answerBody').value})});toast('Answer posted');$('questionId').value='';$('answerBody').value=''}catch(e){toast(e.message)}}
+async function loadQuestionExample(){if($('questionId').value.trim())return;try{const j=await api('/api/questions?limit=1');if(j.questions?.[0])$('questionId').value=j.questions[0].id}catch(e){}}
+async function loadSecurity(){try{const s=await api('/api/security/sessions');$('sessions').innerHTML=s.map(x=>`<div class="comment"><b>${esc(x.device)}</b><br>${esc(x.browser)} · ${esc(x.os)} · IP ${esc(x.ip)}<br>${esc(x.created_at)} · ${x.revoked?'Revoked':'Active'} ${x.revoked?'':`<button class="danger" onclick="revokeSession('${x.id}')">Revoke</button>`}</div>`).join('')||'<p>No sessions.</p>';const d=await api('/api/security/trusted-devices');$('trustedDevices').innerHTML=d.map(x=>`<div class="comment"><b>${esc(x.device)}</b><br>${esc(x.created_at)}<br><button class="danger" onclick="revokeTrusted('${x.id}')">Forget device</button></div>`).join('')||'<p>No trusted devices.</p>';const a=await api('/api/security/activity');$('activity').innerHTML=a.map(x=>`<div class="comment"><b>${esc(x.device)}</b> · ${esc(x.browser)} · ${esc(x.os)}<br>IP: ${esc(x.ip)} · ${esc(x.created_at)}</div>`).join('')||'<p>No activity.</p>'}catch(e){toast(e.message)}}
+async function revokeSession(id){try{await api('/api/security/sessions/'+id,{method:'DELETE'});toast('Session revoked');loadSecurity()}catch(e){toast(e.message)}}async function revokeTrusted(id){try{await api('/api/auth/trusted-devices/'+id+'/revoke',{method:'POST'});loadSecurity()}catch(e){toast(e.message)}}
+async function loadAdmin(){if(me.role!=='admin')return;try{const s=await api('/api/admin/stats');$('adminStats').innerHTML=`<div class="stat"><b>${s.users}</b><br>Users</div><div class="stat"><b>${s.posts}</b><br>Posts</div><div class="stat"><b>${s.reports}</b><br>Pending reports</div><div class="stat"><b>${s.subscriptions}</b><br>Premium users</div>`;const r=await api('/api/admin/reports');$('adminReports').innerHTML=r.map(x=>`<div class="comment"><b>${esc(x.reason)}</b><br>${esc(x.content)}<br><span class="muted">Reporter: ${esc(x.reporter)} · ${esc(x.status)}</span><br>${x.status==='pending'?`<button class="danger" onclick="resolveReport('${x.id}','remove')">Remove content</button><button class="secondary" onclick="resolveReport('${x.id}','dismiss')">Dismiss</button>`:''}</div>`).join('')||'<p>No reports.</p>';const u=await api('/api/admin/users');$('adminUsers').innerHTML=u.map(x=>`<div class="comment"><b>${esc(x.name)}</b><br>${esc(x.email)} · Rep ${x.reputation} · ${x.suspended?'Suspended':'Active'}<br>${x.suspended?'':`<button class="danger" onclick="suspendUser('${x.id}')">Suspend</button>`}</div>`).join('')}catch(e){toast(e.message)}}
+async function resolveReport(id,action){try{await api('/api/admin/reports/'+id+'/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});loadAdmin()}catch(e){toast(e.message)}}async function suspendUser(id){if(!confirm('Suspend this user?'))return;try{await api('/api/admin/users/'+id+'/suspend',{method:'POST'});loadAdmin()}catch(e){toast(e.message)}}
+const sentinel=new IntersectionObserver(es=>{if(es[0].isIntersecting&&$('feedPage')&&!$('feedPage').classList.contains('hidden'))loadFeed(false)},{rootMargin:'600px'});sentinel.observe($('feedSentinel'));
+api('/api/auth/me').then(j => {
+    if (!j || !j.user) {
+        showAuthUI();
+        return;
+    }
+    enter(j.user);
+}).catch(() => {
+    showAuthUI();
+});
+</script></body></html>
