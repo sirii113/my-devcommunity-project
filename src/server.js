@@ -111,7 +111,12 @@ function currentPlan(userId) {
     WHERE s.user_id = ? AND s.status = 'active'
     ORDER BY s.created_at DESC
     LIMIT 1
-  `).get(userId) || null;
+  `).get(userId) || db.prepare(`
+    SELECT *
+    FROM plans
+    WHERE id = 'free'
+    LIMIT 1
+  `).get() || null;
 }
 
 function notify(userId, type, message) {
@@ -685,6 +690,10 @@ app.get('/', (req, res) => {
     status: 'ok'
   });
 });
+
+app.get('/forgot-password', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
 /* ======================================================
    DATABASE SCHEMA
 ====================================================== */
@@ -1125,30 +1134,84 @@ if (planCount === 0) {
   );
 
   insertPlan.run(
-    'pro',
-    'Pro',
-    499,
-    'PRO',
+    'bronze',
+    'Bronze',
+    99,
+    'BRONZE',
     JSON.stringify([
-      'Everything in Free',
-      'Priority community features',
-      '50 questions per day'
+      'Bronze profile badge',
+      'Advanced search filters',
+      '5 questions per day'
     ]),
-    50
+    5
   );
 
   insertPlan.run(
-    'premium',
-    'Premium',
-    999,
-    'PREMIUM',
+    'silver',
+    'Silver',
+    299,
+    'SILVER',
     JSON.stringify([
-      'Everything in Pro',
+      'Silver profile badge',
+      'Priority support',
+      'Enhanced profile visibility',
+      'Unlimited bookmarks',
+      '15 questions per day'
+    ]),
+    15
+  );
+
+  insertPlan.run(
+    'gold',
+    'Gold',
+    999,
+    'GOLD',
+    JSON.stringify([
       'Unlimited questions',
-      'Premium badge'
+      'Highest search priority',
+      'Featured profile visibility',
+      'Exclusive community features'
     ]),
     -1
   );
+}
+
+/* Normalize plans created by earlier versions of the demo. */
+const migrateLegacyPlans = db.transaction(() => {
+  db.prepare(`
+    INSERT OR IGNORE INTO plans (id, name, price, badge, features, question_limit)
+    VALUES ('bronze', 'Bronze', 99, 'BRONZE', '[]', 5)
+  `).run();
+  db.prepare(`
+    INSERT OR IGNORE INTO plans (id, name, price, badge, features, question_limit)
+    VALUES ('gold', 'Gold', 999, 'GOLD', '[]', -1)
+  `).run();
+  db.prepare(`UPDATE subscriptions SET plan_id='bronze' WHERE plan_id='pro'`).run();
+  db.prepare(`UPDATE subscriptions SET plan_id='gold' WHERE plan_id='premium'`).run();
+  db.prepare(`UPDATE payments SET plan_id='bronze' WHERE plan_id='pro'`).run();
+  db.prepare(`UPDATE payments SET plan_id='gold' WHERE plan_id='premium'`).run();
+  db.prepare(`DELETE FROM plans WHERE id IN ('pro', 'premium')`).run();
+});
+migrateLegacyPlans();
+
+const requiredPlans = [
+  ['free', 'Free', 0, '', ['Community feed', 'Basic search', '1 question per day'], 1],
+  ['bronze', 'Bronze', 99, 'BRONZE', ['Bronze profile badge', 'Advanced search filters', '5 questions per day'], 5],
+  ['silver', 'Silver', 299, 'SILVER', ['Silver profile badge', 'Priority support', 'Enhanced profile visibility', 'Unlimited bookmarks', '15 questions per day'], 15],
+  ['gold', 'Gold', 999, 'GOLD', ['Unlimited questions', 'Highest search priority', 'Featured profile visibility', 'Exclusive community features'], -1]
+];
+const upsertPlan = db.prepare(`
+  INSERT INTO plans (id, name, price, badge, features, question_limit)
+  VALUES (?, ?, ?, ?, ?, ?)
+  ON CONFLICT(id) DO UPDATE SET
+    name=excluded.name,
+    price=excluded.price,
+    badge=excluded.badge,
+    features=excluded.features,
+    question_limit=excluded.question_limit
+`);
+for (const [planId, name, price, badge, features, questionLimit] of requiredPlans) {
+  upsertPlan.run(planId, name, price, badge, JSON.stringify(features), questionLimit);
 }
 
 /* ======================================================
@@ -1340,7 +1403,7 @@ app.get('/api/subscription', auth, (req, res) => {
   }
 });
 
-app.post('/api/subscription/checkout', auth, (req, res) => {
+app.post('/api/subscription/checkout', auth, async (req, res) => {
   try {
     const planId = cleanText(req.body.planId || req.body.plan_id || '').trim();
 
@@ -1405,6 +1468,16 @@ app.post('/api/subscription/checkout', auth, (req, res) => {
         invoiceNo
       );
 
+      sendMail(
+        req.user.email,
+        `DevCommunity ${plan.name} subscription confirmed`,
+        `Your ${plan.name} subscription is active until ${new Date(Date.now() + 30 * 864e5).toISOString()}.
+
+Invoice: ${invoiceNo}
+Amount: INR ${Number(plan.price).toFixed(2)}
+Download invoice: http://localhost:${PORT}/api/invoices/${invoiceNo}`
+      );
+
       return res.json({
         gateway: 'demo',
         message: `Demo payment successful for ${plan.name}.`,
@@ -1413,12 +1486,19 @@ app.post('/api/subscription/checkout', auth, (req, res) => {
       });
     }
 
+    const order = await getRazorpayClient().orders.create({
+      amount,
+      currency: 'INR',
+      receipt: `receipt_${Date.now()}`,
+      notes: { userId: req.user.id, planId: plan.id }
+    });
+
     return res.json({
       gateway: 'razorpay',
       keyId: RAZORPAY_KEY_ID,
       amount,
       currency: 'INR',
-      orderId: `demo_order_${Date.now()}`,
+      orderId: order.id,
       plan,
       message: 'Razorpay checkout ready.'
     });
@@ -1442,6 +1522,20 @@ app.post('/api/subscription/razorpay/verify', auth, (req, res) => {
       return res.status(404).json({ error: 'Plan not found' });
     }
 
+    const orderId = cleanText(req.body.razorpay_order_id || '');
+    const paymentId = cleanText(req.body.razorpay_payment_id || '');
+    const signature = cleanText(req.body.razorpay_signature || '');
+    const expectedSignature = crypto
+      .createHmac('sha256', RAZORPAY_KEY_SECRET)
+      .update(`${orderId}|${paymentId}`)
+      .digest('hex');
+
+    if (!orderId || !paymentId || !signature || !RAZORPAY_KEY_SECRET ||
+      expectedSignature.length !== signature.length ||
+      !crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(signature))) {
+      return res.status(400).json({ error: 'Invalid Razorpay signature' });
+    }
+
     const invoiceNo = `INV-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
     db.prepare(`
@@ -1460,7 +1554,7 @@ app.post('/api/subscription/razorpay/verify', auth, (req, res) => {
       plan.id,
       'active',
       new Date(Date.now() + 30 * 864e5).toISOString(),
-      `demo_${Date.now()}`
+      paymentId
     );
 
     db.prepare(`
@@ -1474,6 +1568,16 @@ app.post('/api/subscription/razorpay/verify', auth, (req, res) => {
       Number(plan.price),
       'paid',
       invoiceNo
+    );
+
+    sendMail(
+      req.user.email,
+      `DevCommunity ${plan.name} subscription confirmed`,
+      `Your ${plan.name} subscription is active until ${new Date(Date.now() + 30 * 864e5).toISOString()}.
+
+Invoice: ${invoiceNo}
+Amount: INR ${Number(plan.price).toFixed(2)}
+Download invoice: ${`http://localhost:${PORT}/api/invoices/${invoiceNo}`}`
     );
 
     res.json({
@@ -1598,6 +1702,19 @@ app.put('/api/profile', auth, (req, res) => {
         completed = excluded.completed,
         updated_at = CURRENT_TIMESTAMP
     `).run(req.user.id, bio, website, completed);
+
+    if (completed) {
+      const alreadyAwarded = db.prepare(`
+        SELECT 1
+        FROM reputation_logs
+        WHERE user_id=? AND reason='Completed mandatory profile'
+        LIMIT 1
+      `).get(req.user.id);
+
+      if (!alreadyAwarded) {
+        rep(req.user.id, 10, 'Completed mandatory profile', req.user.id);
+      }
+    }
 
     res.json({ message: 'Profile updated' });
   } catch (error) {
@@ -2811,16 +2928,11 @@ app.post(
         });
       }
 
-      /*
-        Generate a temporary password.
-        It contains upper/lowercase letters,
-        numbers and symbols.
-      */
+      /* Generate a temporary password using letters only. */
 
       const chars =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZ' +
-        'abcdefghijklmnopqrstuvwxyz' +
-        '0123456789!@#$%^&*';
+        'abcdefghijklmnopqrstuvwxyz';
 
       let password = '';
 

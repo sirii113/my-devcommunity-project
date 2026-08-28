@@ -2,11 +2,11 @@
 
 ## Run
 1. Install Node.js 20+.
-2. Open a terminal in this folder.
+2. Open a terminal in the `community_build` folder.
 3. Run `npm install`.
 4. Copy `.env.example` to `.env` and set a strong `JWT_SECRET`.
 5. Run `npm start`.
-6. Open `http://localhost:3000`.
+6. Open `http://localhost:5000`.
 
 The SQLite database (`community.db`) and uploaded images (`uploads/`) are created automatically.
 
