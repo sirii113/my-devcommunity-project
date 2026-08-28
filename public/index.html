@@ -325,7 +325,7 @@ if (window.location.protocol === 'file:') {
 const $=id=>document.getElementById(id);let me=null,page=1,loading=false,trending=false,hasMore=true;let currentLogin={};
 const translations={en:{feed:'Feed',trending:'Trending',premium:'Premium',profile:'Profile',security:'Security',communityFeed:'Community Feed'},es:{feed:'Inicio',trending:'Tendencias',premium:'Premium',profile:'Perfil',security:'Seguridad',communityFeed:'Comunidad'},hi:{feed:'फ़ीड',trending:'ट्रेंडिंग',premium:'प्रीमियम',profile:'प्रोफ़ाइल',security:'सुरक्षा',communityFeed:'कम्युनिटी फ़ीड'},pt:{feed:'Feed',trending:'Tendências',premium:'Premium',profile:'Perfil',security:'Segurança',communityFeed:'Feed da Comunidade'},zh:{feed:'动态',trending:'热门',premium:'会员',profile:'个人资料',security:'安全',communityFeed:'社区动态'},fr:{feed:'Fil',trending:'Tendances',premium:'Premium',profile:'Profil',security:'Sécurité',communityFeed:'Fil communautaire'}};
 function toast(x){$('toast').textContent=x;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),3000)}
-const API_URL = 'http://localhost:5000';
+const API_URL = window.location.origin;
 
 async function api(url, opt = {}) {
     const r = await fetch(API_URL + url, {
