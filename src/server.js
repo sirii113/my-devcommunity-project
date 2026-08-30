@@ -390,16 +390,6 @@ app.post('/api/payment/verify', auth, (req, res) => {
 ====================================================== */
 
 async function sendMail(to, subject, text) {
-  /*
-    Development fallback.
-
-    If an SMTP implementation is configured elsewhere,
-    replace this function with your mail provider.
-
-    This fallback prevents login/password-reset routes
-    from crashing when SMTP is not configured.
-  */
-
   if (
     process.env.SMTP_HOST &&
     process.env.SMTP_USER &&
@@ -407,14 +397,10 @@ async function sendMail(to, subject, text) {
   ) {
     try {
       const nodemailer = require('nodemailer');
-
       const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: Number(process.env.SMTP_PORT || 587),
-        secure:
-          String(process.env.SMTP_SECURE || '').toLowerCase() ===
-          'true',
-
+        secure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true',
         auth: {
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_PASS
@@ -422,10 +408,7 @@ async function sendMail(to, subject, text) {
       });
 
       await transporter.sendMail({
-        from:
-          process.env.SMTP_FROM ||
-          process.env.SMTP_USER,
-
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
         to,
         subject,
         text
@@ -433,20 +416,13 @@ async function sendMail(to, subject, text) {
 
       return true;
     } catch (error) {
-      console.error(
-        'Email sending failed:',
-        error.message
-      );
+      console.error('Email sending failed:', error.message);
+      return false;
     }
   }
 
-  console.log('======================================');
-  console.log('[EMAIL DEMO]');
-  console.log('To:', to);
-  console.log('Subject:', subject);
-  console.log(text);
-  console.log('======================================');
-
+  // Demo mode - log to console
+  console.log('[OTP DEMO]', { to, subject, code: text.split(' ')[4] });
   return false;
 }
 
@@ -6662,6 +6638,34 @@ app.get('/api/search', auth, (req, res) => {
 
     res.status(500).json({
       error: 'Search failed'
+    });
+  }
+});
+
+/* =========================================================
+   TEST EMAIL ROUTE
+========================================================= */
+
+app.post('/api/test-email', async (req, res) => {
+  try {
+    const email = req.body.email || 'test@example.com';
+    const result = await sendMail(
+      email,
+      'Test Email from DevCommunity',
+      'If you received this, email is working correctly!'
+    );
+
+    res.json({
+      success: result,
+      message: result ? 'Email sent successfully' : 'Email failed - check server logs',
+      smtpConfigured: !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS),
+      smtpHost: process.env.SMTP_HOST || 'NOT SET',
+      smtpUser: process.env.SMTP_USER ? process.env.SMTP_USER.substring(0, 5) + '***' : 'NOT SET'
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message
     });
   }
 });
